@@ -9,3 +9,6 @@
 
 
 .idea
+
+/scripts/local/
+/.strapi-updater.json
