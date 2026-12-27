@@ -11,8 +11,12 @@ const GROUP_TITLE_MAP = {
 
 const ITEM_LABEL_MAP = {
   'Лабіринти': 'Лабиринты',
+  'Лабіринти з батутом': 'Лабиринты с батутом',
   'Майданчики': 'Площадки',
   'Скелодроми': 'Скалодромы',
+  'Батутні зони': 'Батутные зоны',
+  'Для дому': 'Для дома',
+  'Обладнання та комплектуючі': 'Оборудование и комплектующие',
   'Сухі басейни': 'Сухие бассейны',
   'Про нас': 'О нас',
   'Проєкти': 'Проекты',
@@ -36,14 +40,24 @@ async function findSingle(strapi, locale) {
 
 function translateFooterGroups(ukGroups) {
   return (ukGroups ?? []).map((group) => ({
-    title: GROUP_TITLE_MAP[group.title] ?? group.title,
+    title: translateRequired(GROUP_TITLE_MAP, group.title, 'footer group title'),
     items: Array.isArray(group.items)
       ? group.items.map((item) => ({
-          label: ITEM_LABEL_MAP[item.label] ?? item.label,
+          label: translateRequired(ITEM_LABEL_MAP, item.label, 'footer link label'),
           href: item.href,
         }))
       : [],
   }));
+}
+
+function translateRequired(map, value, field) {
+  const translation = map[value];
+
+  if (!translation) {
+    throw new Error(`Missing Russian translation for ${field}: ${JSON.stringify(value)}.`);
+  }
+
+  return translation;
 }
 
 async function main() {
