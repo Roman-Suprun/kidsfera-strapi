@@ -68,6 +68,16 @@
           "localized": true
         }
       }
+    },
+    "relatedLinks": {
+      "type": "component",
+      "component": "shared.footer-link-group",
+      "repeatable": false,
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
     }
   }
 }

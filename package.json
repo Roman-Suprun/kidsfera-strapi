@@ -10,6 +10,7 @@
     "dev": "strapi develop",
     "develop": "strapi develop",
     "media:regenerate-webp": "node src/scripts/regenerate-responsive-webp.cjs",
+    "import:catalog-content": "node src/scripts/import-catalog-content.cjs",
     "sync:projects-demo": "node src/scripts/sync-projects-demo-data.cjs",
     "start": "strapi start",
     "strapi": "strapi",

@@ -99,6 +99,24 @@
     "featured": {
       "type": "boolean",
       "default": false
+    },
+    "coverAlt": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "relatedLinks": {
+      "type": "component",
+      "component": "shared.footer-link-group",
+      "repeatable": false,
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
     }
   }
 }

@@ -2,6 +2,33 @@
 
 Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
 
+## Catalog content
+
+The localized `Category` fields are `pageHeading` (H1), `description` (intro) and
+`seoContent` (Markdown below the first page of products). Use `##` for the
+question, followed by a blank line and the paragraphs. The optional `seo`
+component controls search metadata independently.
+
+Use `relatedLinks` on each category, product, blog post or solution to edit the
+heading and reorder the links. The home and categories pages use the same
+field for popular collections. Each item takes a label and an internal path
+such as `/categories/jump-zones`. Next.js adds the active locale. Update the
+link if its target slug changes. Removing the group hides it.
+
+### One-time import for the existing Ukrainian and Russian catalog
+
+After updating Strapi, check the selected database and run
+`npm run import:catalog-content` from the Strapi repository. It prepares
+drafts for review, including the four Solution pages. It skips existing link
+groups and custom category text, and replaces only the known old descriptions
+and generic metadata. A database marker prevents subsequent imports from
+restoring cleared content. The JSON files are only used by this command.
+
+Review other pending edits before publishing these drafts. Publish the
+solutions before the pages linking to them. Next.js reads published records
+and requires the updated Strapi API. Each solution has an ordered selection
+of products and its own localized text, links and SEO component.
+
 ## Liveness probe
 
 Use `GET /healthz` (or `HEAD /healthz`) for uptime monitoring:

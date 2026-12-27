@@ -22,6 +22,7 @@ const STORE_UIDS = [
   'api::blog-category.blog-category',
   'api::blog-post.blog-post',
   'api::category.category',
+  'api::solution.solution',
   'api::product.product',
   'api::project.project',
   'api::testimonial.testimonial',
