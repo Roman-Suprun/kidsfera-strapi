@@ -1,14 +1,38 @@
 // One-time, explicit import. Only edits drafts and never runs during server startup.
+const { existsSync } = require('node:fs');
+const path = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
-const { compileStrapi, createStrapi } = require('@strapi/core');
+const { isDeepStrictEqual } = require('node:util');
 const sources = {
   uk: require('../seed/catalog-content/uk.json'),
   ru: require('../seed/catalog-content/ru.json'),
 };
 
+function getBuild() {
+  // Use the same compiled server as "strapi start". Loading the TypeScript compiler
+  // in this process can exhaust the heap before the first database query.
+  const appDir = path.resolve(__dirname, '../..');
+  const distDir = path.join(appDir, 'dist');
+  const schemas = ['category', 'solution', 'product', 'blog-post', 'home-page', 'categories-page'];
+  const ready = existsSync(path.join(distDir, 'config/database.js')) &&
+    existsSync(path.join(distDir, 'src/index.js')) &&
+    schemas.every((name) => {
+      const file = `src/api/${name}/content-types/${name}/schema.json`;
+      const compiled = path.join(distDir, file);
+      return existsSync(compiled) && isDeepStrictEqual(require(compiled), require(path.join(appDir, file)));
+    });
+  if (!ready) {
+    throw new Error('Missing or outdated Strapi build. Run "npm run build" in the build step before importing.');
+  }
+  return { appDir, distDir };
+}
+
 async function importCatalogContent(app) {
   const store = app.store({ type: 'core', name: 'kidsfera', key: 'catalog-content-v1' });
-  if (await store.get()) return 0;
+  if (await store.get()) {
+    console.log('Catalog import already completed for this database. Skipping.');
+    return 0;
+  }
 
   const documents = (kind) => app.documents(`api::${kind}.${kind}`);
   const solutionIds = new Map();
@@ -17,18 +41,27 @@ async function importCatalogContent(app) {
   await app.db.transaction(async () => {
     for (const [locale, source] of Object.entries(sources)) {
       const draft = { locale, status: 'draft' };
-      const entries = async (kind, populate = ['relatedLinks']) => {
-        const list = await documents(kind).findMany({ ...draft, populate });
+      const entries = async (kind, fields, populate = ['relatedLinks'], slugs) => {
+        const list = await documents(kind).findMany({
+          ...draft, fields: ['slug', ...fields], populate,
+          ...(slugs ? { filters: { slug: { $in: slugs } } } : {}),
+        });
         return new Map(list.map((item) => [item.slug, item]));
       };
-      const categories = await entries('category', ['relatedLinks', 'seo']);
-      const products = await entries('product');
+      const categories = await entries('category', ['name', 'pageHeading', 'description', 'seoContent'],
+        ['relatedLinks', 'seo']);
+      const productSlugs = new Set([
+        ...Object.keys(source.products),
+        ...Object.values(source.solutions).flatMap((solution) => solution.products),
+      ]);
+      const products = await entries('product', [], ['relatedLinks'], [...productSlugs]);
       if (!categories.size || !products.size) {
         throw new Error(`Missing ${locale} catalog. Import the original categories and products first.`);
       }
-      const articles = await entries('blog-post');
-      const projects = await entries('project', []);
-      const solutions = await entries('solution');
+      const articles = await entries('blog-post', [], ['relatedLinks'], Object.keys(source.articles));
+      const projects = await entries('project', ['title', 'location'], []);
+      const solutions = await entries('solution', ['heading'], []);
+      console.log(`Preparing catalog drafts for ${locale}...`);
       const labels = new Map();
       for (const [slug, item] of categories) {
         if (!item.seo?.noIndex) labels.set('/categories/' + slug, item.name);
@@ -123,7 +156,10 @@ async function importCatalogContent(app) {
 
 async function main() {
   process.env.STRAPI_SEED_DEMO_CONTENT = 'false';
-  const app = await createStrapi(await compileStrapi()).load();
+  const build = getBuild();
+  console.log('Loading prebuilt Strapi server from dist...');
+  const { createStrapi } = require('@strapi/core');
+  const app = await createStrapi(build).load();
   try {
     console.log('Catalog drafts updated:', await importCatalogContent(app));
   } finally {

@@ -17,12 +17,23 @@ link if its target slug changes. Removing the group hides it.
 
 ### One-time import for the existing Ukrainian and Russian catalog
 
-After updating Strapi, check the selected database and run
-`npm run import:catalog-content` from the Strapi repository. It prepares
+Build the current revision with `npm run build` in the build environment.
+The import reuses the compiled server in `dist`. It stops before connecting to
+the database if the build is missing or the catalog schemas are out of date.
+
+Check the selected database and run `npm run import:catalog-content` once
+from the Strapi repository. On a memory-constrained service, run the command
+in a separate pre-deploy process or before starting the server. Avoid running
+a second Strapi process in the same container as the live server.
+
+The command logs progress for each locale and reports the draft count after
+the transaction commits. If the process was interrupted, retry the same command.
+An existing completion marker causes the import to skip with a count of zero.
+
+The import prepares
 drafts for review, including the four Solution pages. It skips existing link
 groups and custom category text, and replaces only the known old descriptions
-and generic metadata. A database marker prevents subsequent imports from
-restoring cleared content. The JSON files are only used by this command.
+and generic metadata. The JSON files are only used by this command.
 
 Review other pending edits before publishing these drafts. Publish the
 solutions before the pages linking to them. Next.js reads published records
