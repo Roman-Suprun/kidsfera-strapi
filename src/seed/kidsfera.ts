@@ -1758,7 +1758,7 @@ export const kidsferaSeed = {
         {
           icon: "🏭",
           title: "Self-Pickup",
-          description: "Collect your order from our warehouse in Poznań.",
+          description: "Collect your order from our warehouse in Kharkiv.",
           accentColor: "#FF4500",
         },
         {
@@ -1888,7 +1888,7 @@ export const kidsferaSeed = {
         {
           icon: "🏭",
           title: "Самовивіз",
-          description: "Забирайте замовлення самостійно з нашого складу в Познані.",
+          description: "Забирайте замовлення самостійно з нашого складу в Харкові.",
           accentColor: "#FF4500",
         },
         {
@@ -2019,7 +2019,7 @@ export const kidsferaSeed = {
         {
           icon: "🏭",
           title: "Самовывоз",
-          description: "Заберите заказ самостоятельно с нашего склада.",
+          description: "Вы можете забрать заказ с нашего склада в Харькове.",
           accentColor: "#FF4500",
         },
         {
@@ -2148,7 +2148,7 @@ export const kidsferaSeed = {
         {
           icon: "🏭",
           title: "Odbiór własny",
-          description: "Odbierz zamówienie osobiście z naszego magazynu w Poznaniu.",
+          description: "Odbierz zamówienie osobiście z naszego magazynu w Charkowie.",
           accentColor: "#FF4500",
         },
         {

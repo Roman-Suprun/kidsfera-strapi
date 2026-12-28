@@ -26,6 +26,10 @@ from the Strapi repository. On a memory-constrained service, run the command
 in a separate pre-deploy process or before starting the server. Avoid running
 a second Strapi process in the same container as the live server.
 
+After the import, use `npm run start` as the Render Start Command.
+Leaving the import in that command loads Strapi twice on every restart,
+even when the completion marker already exists.
+
 The command logs progress for each locale and reports the draft count after
 the transaction commits. If the process was interrupted, retry the same command.
 An existing completion marker causes the import to skip with a count of zero.
